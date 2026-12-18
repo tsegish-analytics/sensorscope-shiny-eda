@@ -4,7 +4,7 @@ SensorScope is one Shiny application. `app.R` is the entry point. It activates r
 
 ## Data loading
 
-`load_sensorscope_data()` walks upward from the working directory until it finds both `app.R` and `DESCRIPTION`. It then reads `data/Ass1Data.csv`. The path does not depend on the original assignment directory. `Date` becomes a Date. No row is dropped and no missing value is filled.
+`load_sensorscope_data()` walks upward from the working directory until it finds both `app.R` and `DESCRIPTION`. With `SENSORSCOPE_DATA_MODE` unset or set to `assignment`, it reads `data/Ass1Data.csv`. With that variable set to `demo`, it reads only `data/demo/Ass1Data_demo.csv`. A missing file stops startup. The two files are never substituted for each other. `Date` becomes a Date. No row is dropped and no missing value is filled. In demo mode the sidebar states that the rows are synthetic.
 
 `column_roles()` labels each column as identifier, time, sensor, other numeric, or categorical. The modules use those labels for their choices. `ID` is not offered as a category.
 
@@ -12,7 +12,9 @@ SensorScope is one Shiny application. `app.R` is the entry point. It activates r
 
 ```mermaid
 flowchart TD
-  csv["data/Ass1Data.csv"] --> load["load_sensorscope_data"]
+  mode["SENSORSCOPE_DATA_MODE"] --> load["load_sensorscope_data"]
+  assign["data/Ass1Data.csv"] --> load
+  demo["data/demo/Ass1Data_demo.csv"] --> load
   load --> raw["Loaded data frame"]
   raw --> filters["filter module"]
   filters --> pure["apply_shared_filters"]

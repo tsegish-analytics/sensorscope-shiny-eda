@@ -93,6 +93,7 @@ sensorscope_theme <- bslib::bs_add_rules(
     ".shiny-date-range-input .input-daterange .form-control { width: 100% !important; border-radius: 0.375rem !important; }",
     ".shiny-date-range-input .input-group-text { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }",
     ".help-block, .form-text { color: #3d4c5c !important; }",
+    ".app-demo-notice { background: #fff4d6; color: #1b2430; border: 1px solid #1f4e79; border-radius: 0.375rem; padding: 0.55rem 0.65rem; font-weight: 600; margin-bottom: 0.75rem; }",
     sep = "\n"
   )
 )
@@ -105,6 +106,12 @@ ui <- page_sidebar(
   sidebar = sidebar(
     width = 340,
     tags$p(class = "app-tagline", "Explore Sensor Data. Discover Patterns."),
+    if (identical(sensorscope_data_mode(), "demo")) {
+      tags$p(
+        class = "app-demo-notice",
+        "Synthetic demonstration data. These rows were generated for this deployment and are not the assignment file."
+      )
+    },
     filter_controls("filters", dat, cat_vars),
     conditionalPanel(
       condition = "input.main_tabs == 'Boxplot'",

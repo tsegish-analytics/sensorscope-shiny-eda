@@ -88,9 +88,22 @@ The original assignment file is not included and is not available as a public do
 data/Ass1Data.csv
 ```
 
-The application looks for that filename. It walks upward until it finds `app.R` and `DESCRIPTION`, then reads `data/Ass1Data.csv`. If the file is missing, startup stops and asks for it.
+The application looks for that filename when `SENSORSCOPE_DATA_MODE` is unset or set to `assignment`. It walks upward until it finds `app.R` and `DESCRIPTION`, then reads `data/Ass1Data.csv`. If that file is missing, startup stops. The synthetic file is not used as a substitute.
 
-A fresh clone will not contain the CSV. `.gitignore` excludes `data/*.csv` and the whole `source_backup/` directory. A machine that already has a local copy can keep using `data/Ass1Data.csv`.
+A fresh clone will not contain the assignment CSV. `.gitignore` excludes `data/*.csv` and the whole `source_backup/` directory, and it keeps `data/demo/Ass1Data_demo.csv` available to Git. A machine that already has a local copy can keep using `data/Ass1Data.csv`.
+
+### Synthetic demonstration data
+
+`data/demo/Ass1Data_demo.csv` is a generated file of 360 rows. `scripts/generate_demo_data.R` builds it from seed `20261219` and does not read the assignment file. The sensors have no physical meaning. `Y` is optional and is not a target. Missing values are left missing, and unusual values are left in the file for the outlier view.
+
+To start on the synthetic file:
+
+```r
+Sys.setenv(SENSORSCOPE_DATA_MODE = "demo")
+shiny::runApp()
+```
+
+From PowerShell, set `$env:SENSORSCOPE_DATA_MODE = "demo"` in that terminal before launching R. Demo mode reads only `data/demo/Ass1Data_demo.csv`. If that file is missing, startup stops. The sidebar then states that the rows are synthetic. Unset the variable, or set it to `assignment`, to return to the local assignment file.
 
 ## Running the application
 
@@ -123,7 +136,9 @@ R/                    loading, filters, and analytical functions
 modules/              one Shiny module per view
 tests/testthat/       the test suite
 reports/              phase notes and the dataset profile
-data/                 local CSV (not committed) and data/.gitkeep
+data/                 local assignment CSV, not committed
+data/demo/            synthetic CSV for public demonstration
+scripts/              generator for the synthetic CSV
 renv/                 activation script, settings, and the local library
 source_backup/        local original scripts, ignored by git
 docs/                 dictionary, methods, architecture, and history
@@ -135,7 +150,7 @@ docs/images/          screenshots from the running application
 - `modules/` connects those functions to the sidebar and the tabs.
 - `tests/` checks the analytical results, the filters, the title, and the dependency files.
 - `reports/` keeps the audit and the phase completion notes.
-- `data/` is where the local CSV belongs. Only `data/.gitkeep` is tracked.
+- `data/` is where the local assignment CSV belongs. That file is not tracked. `data/demo/Ass1Data_demo.csv` is the synthetic demonstration file.
 - `renv/` restores the library recorded in `renv.lock`. The installed library itself is ignored.
 - `source_backup/` is a local copy of the original assignment scripts. It is ignored by git and is not part of this repository.
 - `docs/` is the portfolio documentation added in Phase 6.
@@ -154,9 +169,9 @@ From PowerShell:
 & "C:\Program Files\R\R-4.5.3\bin\Rscript.exe" -e "source('renv/activate.R'); testthat::test_dir('tests/testthat')"
 ```
 
-The suite was run during Phase 6, after this README was written. The result was:
+The suite was run after the demonstration-data tests were added. The result was:
 
-`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 252 ]`
+`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 301 ]`
 
 ## Analytical methodology
 
@@ -183,6 +198,7 @@ Read these before treating a chart as a finding.
 - Outliers are identified for investigation, not automatically removed.
 - Missing values are not imputed.
 - Results depend on the dataset supplied by the user.
+- The demonstration file is generated. Its charts describe those generated rows, not the assignment file.
 
 Column roles, types, and the missing-value counts for the file used during development are in `docs/data_dictionary.md`.
 

@@ -26,9 +26,10 @@ credentials.json
 # Private source backup. The original scripts and CSV stay on disk.
 source_backup/
 
-# Local assignment dataset.
+# Local assignment dataset. The synthetic file in data/demo/ stays trackable.
 data/Ass1Data.csv
 data/*.csv
+!data/demo/*.csv
 
 # This view lists individual rows, so it stays on disk.
 docs/images/outliers.png

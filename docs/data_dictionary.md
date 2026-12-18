@@ -1,6 +1,10 @@
 # Data dictionary
 
-SensorScope reads one local file, `data/Ass1Data.csv`. The repository does not contain that file. The notes below describe the file used to build the application: 360 rows, 44 columns, read with `read.csv(..., stringsAsFactors = TRUE)` and `Date` converted with `as.Date`.
+SensorScope reads one of two files, chosen by `SENSORSCOPE_DATA_MODE`.
+
+Local mode is the default. It is also the mode used when that variable is unset or set to `assignment`. It reads `data/Ass1Data.csv`. The repository does not contain that file. The column notes below describe it: 360 rows, 44 columns, read with `read.csv(..., stringsAsFactors = TRUE)` and `Date` converted with `as.Date`.
+
+Demo mode is set with `SENSORSCOPE_DATA_MODE=demo`. It reads `data/demo/Ass1Data_demo.csv`. That public demonstration dataset is synthetic and independent of the original university assignment dataset.
 
 No physical meaning is assigned to a sensor column. Levels are stored in alphabetical order because the file does not encode another order.
 
@@ -58,3 +62,7 @@ The file has 521 missing cells. 201 rows are complete across all columns. Nothin
 - A different CSV with the same column names can be loaded, and the counts above will change.
 - A file with new columns is accepted only as far as the role rules recognise them.
 - The dictionary does not add units, instruments, or a recommended order for the categories.
+
+## Demonstration file
+
+`data/demo/Ass1Data_demo.csv` is a separate file produced by `scripts/generate_demo_data.R` with seed `20261219`. It uses the same column names and order. Its rows are generated from scripted distributions. They are not the assignment rows, and the counts in this dictionary do not describe them. The sensors still have no physical meaning. `Y` is still optional and is not a target. The app loads this file only when `SENSORSCOPE_DATA_MODE=demo`.
