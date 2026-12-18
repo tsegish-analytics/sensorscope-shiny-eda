@@ -1,0 +1,34 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Rapp.history
+.Renviron
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/staging/
+renv/sandbox/
+rsconnect/
+*.tar.gz
+Rplots.pdf
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets. None of these belong in the repository.
+.env
+*.env
+credentials.json
+
+# Private source backup. The original scripts and CSV stay on disk.
+source_backup/
+
+# Local assignment dataset.
+data/Ass1Data.csv
+data/*.csv
+
+# This view lists individual rows, so it stays on disk.
+docs/images/outliers.png
