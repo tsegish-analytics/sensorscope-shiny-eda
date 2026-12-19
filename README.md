@@ -1,34 +1,56 @@
 # SensorScope
 
-*Explore Sensor Data. Discover Patterns.*
+**Explore Sensor Data. Discover Patterns.**
 
-SensorScope is an interactive R Shiny platform for sensor-focused exploratory data analysis, visualisation, and data-quality investigation.
+SensorScope is an interactive R Shiny platform for sensor-focused exploratory analysis and data-quality investigation.
 
-The problem it addresses is a wide sensor file that is awkward to inspect one column at a time. Rows carry an identifier, a date, a group prefix, categorical fields, and thirty numeric sensor columns. Missing values, unusual measurements, and associations between sensors are easy to miss in a static script, and they change when the row set changes.
+A wide sensor file is awkward to inspect one column at a time. Each row carries an identifier, a date, a group prefix, categorical fields, and thirty numeric sensor columns. Missing values, unusual measurements, and associations between sensors are easy to miss in a static script, and they change when the row set changes.
 
-SensorScope keeps one loaded file and one shared row filter. Each view answers a different question about those rows: how complete they are, how the sensors move together, which values sit outside a fence, how the two ID prefixes differ, and how the sensors look across the dates.
+SensorScope loads one file and applies one shared row filter. Each view answers a different question about the rows in view: how complete they are, how the sensors move together, which values sit outside an IQR fence, how the two identifier prefixes differ, and how the sensors look across the dates.
 
-The assignment dataset is not in this repository. Results depend on the CSV you place locally.
+## Live demonstration
 
-## Main features
+- Live application: [SensorScope on Posit Connect Cloud](https://connect.posit.cloud/tsigabd/content/01a28a4e-cd30-a5b3-1b0d-a948f5ccd2c2)
+- Source: [github.com/tsigabd2015-rgb/sensorscope-shiny-eda](https://github.com/tsigabd2015-rgb/sensorscope-shiny-eda)
 
-- **Interactive dataset overview.** Counts the rows in view, the columns, the missing cells, and the two ID prefixes, and shows the date span of the filtered rows.
-- **Shared date, group, and categorical filters.** One sidebar limits every tab by date, by the D or G prefix of `ID`, and by the eleven categorical fields. The loaded file is left as it was.
-- **Correlation analysis.** A Pearson or Spearman heatmap of the selected sensors, using pairwise complete observations and keeping the selected column order.
-- **GGpairs.** A scatterplot matrix for up to eight columns, starting from six sensors.
-- **Missingness investigation.** Missing rates by sensor, year, and prefix, the combinations of sensors missing together, and a row-level image of the gaps.
-- **Distribution analysis.** Histograms, densities, boxplots, and violins, with optional centering and scaling of the finite values.
-- **Boxplots and outlier investigation.** Each sensor keeps its own scale. The outlier tab lists values outside an adjustable IQR fence and leaves those rows in the data.
-- **D/G group comparison.** Summaries, boxplots, and violins for the two prefixes of `ID`.
-- **Sensor relationship analysis.** Ranked sensor pairs, both correlation coefficients, and a scatter plot of a chosen pair.
-- **Temporal sensor visualisation.** Selected sensors against `Date`. A missing measurement is a break in the line.
-- **Interactive data table.** The filtered rows, with column filters and paging.
+In demonstration mode the sidebar states that the rows are synthetic.
+
+## Screenshots
+
+These images were captured from the local application with the assignment file loaded and the filters at their defaults. They show aggregate views. They are not screenshots of the public synthetic demonstration.
+
+The overview includes the shared filter sidebar.
+
+![Overview, with the shared filters and the summary cards](docs/images/overview.png)
+
+![Pearson correlation of the thirty sensors](docs/images/correlation.png)
+
+![Percent of rows missing, by sensor](docs/images/missingness.png)
+
+![D and G comparison for four sensors](docs/images/groups.png)
+
+![Four sensors across the observed dates](docs/images/time.png)
+
+The outlier view is available in the application. Its local screenshot lists individual rows from the assignment file, so that image is excluded from the repository.
+
+## Key features
+
+- **Dataset overview and summary statistics.** The overview counts the rows in view, the columns, the missing cells, and the two identifier prefixes, and it shows the date span of the filtered rows. The summary tab reports `summary()` for the filtered frame.
+- **Sensor distributions.** Histograms, densities, boxplots, and violins, with optional centering and scaling of the finite values. Separate boxplot and rising-order views compare sensors on their own scales.
+- **Correlation and pairwise relationships.** A Pearson or Spearman heatmap of the selected sensors, a GGpairs matrix for up to eight columns, and a ranking of sensor pairs with both coefficients and a scatter plot.
+- **Missingness analysis.** Missing rates by sensor, year, and prefix, the combinations of sensors missing together, and a row-level image of the gaps.
+- **Outlier investigation.** Values outside an adjustable IQR fence are listed. The rows stay in the data.
+- **Temporal analysis.** Selected sensors plotted against `Date`. A missing measurement breaks the line.
+- **D/G group comparisons.** Summaries, boxplots, and violins for the two prefixes of `ID`.
+- **Shared filtering and interactive visualisations.** One sidebar limits every tab by date, by the `D` or `G` prefix, and by the eleven categorical fields. Mosaic plots, binned columns, and a paged data table use the same filtered rows.
+
+`Y` is an optional numeric column. It is off by default and is not treated as a target. `ID` is not offered as a plot variable or as a category filter.
 
 ## Technology stack
 
-Developed with R 4.5.3. The project asks for R 4.5.0 or newer.
+Developed with R 4.5.3. The project requires R 4.5.0 or newer.
 
-| Piece | Role | Version used |
+| Component | Role | Version in `renv.lock` |
 | --- | --- | --- |
 | Shiny | Application | 1.13.0 |
 | bslib | Page, sidebar, and theme | 0.10.0 |
@@ -39,123 +61,102 @@ Developed with R 4.5.3. The project asks for R 4.5.0 or newer.
 | DT | Data table | 0.34.0 |
 | vcd | Mosaic plot | 1.4-13 |
 | patchwork | Combined charts | 1.3.2 |
-| testthat | Tests (edition 3) | 3.3.2 |
+| testthat | Tests, edition 3 | 3.3.2 |
 | renv | Locked library | 1.3.1 |
 
-Exact versions for these packages and the packages they depend on are in `renv.lock`. The lockfile was taken from CRAN at `https://cloud.r-project.org`.
+Exact versions for these packages and their dependencies are in `renv.lock`. The lockfile was taken from CRAN at `https://cloud.r-project.org`.
 
-The binned-column view is ggplot2. The archived table-plot package and its file-backed dependency are not used.
+The binned-column view uses ggplot2.
 
-## Application screenshots
+## Architecture
 
-These were captured from the running application with the local dataset loaded and the filters at their defaults: all 360 rows, both prefixes, dates 2018-01-12 through 2024-11-28.
+`app.R` is the entry point. It activates renv when `renv/activate.R` is present, loads the imported packages, sources `R/` and `modules/`, and calls `shinyApp()`.
 
-The overview includes the shared filter sidebar.
+Data loading walks upward from the working directory until it finds both `app.R` and `DESCRIPTION`. `SENSORSCOPE_DATA_MODE` then selects the file. `Date` is converted with `as.Date`. No row is dropped and no missing value is filled.
 
-![Overview, with the shared filters and the five summary cards](docs/images/overview.png)
+The loaded frame is created once. The filter module owns the only subset and returns a reactive data frame. Each analytical module reads that frame. Plot and table calculations live in `R/` as ordinary functions. The modules connect those functions to the sidebar and the tabs. A failed check shows its message in that panel.
 
-![Pearson correlation of the thirty sensors](docs/images/correlation.png)
+| Area | Contents |
+| --- | --- |
+| `R/` | Loader, column roles, shared filter, and the analysis functions |
+| `modules/` | One Shiny module for each view, plus the shared filters |
+| `tests/testthat/` | Tests that call the functions in `R/` directly |
 
-![Percent of rows missing, by sensor](docs/images/missingness.png)
+A longer account is in `docs/technical_architecture.md`. The methods are in `docs/analytical_methodology.md`.
 
-![D and G comparison for four sensors](docs/images/groups.png)
+## Data modes and privacy
 
-![Four sensors across the observed dates](docs/images/time.png)
+`SENSORSCOPE_DATA_MODE` selects the file.
 
-The outlier view is in the application. Its screenshot lists individual rows, so that image stays on the local machine and is not part of the repository.
+| Mode | Setting | File |
+| --- | --- | --- |
+| Default, or assignment | Variable unset, empty, or `assignment` | `data/Ass1Data.csv` |
+| Demo | `SENSORSCOPE_DATA_MODE=demo` | `data/demo/Ass1Data_demo.csv` |
 
-## Installation and setup
+Demo mode reads only the synthetic file. The public demonstration dataset is synthetic and was generated independently of the original university assignment dataset. `scripts/generate_demo_data.R` builds it from seed `20261219` and does not read the assignment file.
 
-You need:
+The original university assignment dataset is not published. The repository does not contain `data/Ass1Data.csv`. `.gitignore` excludes that file, other CSV files directly under `data/`, and `source_backup/`. The synthetic file in `data/demo/` is tracked.
 
-- R 4.5.0 or newer. The lockfile was built with R 4.5.3.
-- RStudio, or another way to run R with the project directory as the working directory. On Windows, `Rscript.exe` is enough. A typical install path is `C:\Program Files\R\R-4.5.3\bin\Rscript.exe`. R is not always on `PATH`.
-- Git, once you are cloning the repository.
+A missing selected file stops startup. Each mode reads only its own file. An unsupported value of `SENSORSCOPE_DATA_MODE` also stops startup.
 
-From the project directory:
+The application reads a fixed path. It does not provide a CSV upload control.
+
+## Installation and local execution
+
+You need R 4.5.0 or newer. The lockfile was built with R 4.5.3. RStudio is optional. On Windows, `Rscript.exe` is enough. R is not always on `PATH`; if the commands below are not found, call `Rscript.exe` from the R installation directory.
+
+Clone the repository and open the project directory. Then restore the locked library:
 
 ```r
 renv::restore()
 ```
 
-`renv` installs the locked packages into the project library. The first restore needs a network connection to CRAN.
+The first restore needs a network connection to CRAN. `.Rprofile` activates renv when R starts in the project directory.
 
-### Local dataset
+### Synthetic demonstration
 
-The original assignment file is not included and is not available as a public download. Obtain it from an authorised source and save it at this path, relative to the project root:
-
-```text
-data/Ass1Data.csv
-```
-
-The application looks for that filename when `SENSORSCOPE_DATA_MODE` is unset or set to `assignment`. It walks upward until it finds `app.R` and `DESCRIPTION`, then reads `data/Ass1Data.csv`. If that file is missing, startup stops. The synthetic file is not used as a substitute.
-
-A fresh clone will not contain the assignment CSV. `.gitignore` excludes `data/*.csv` and the whole `source_backup/` directory, and it keeps `data/demo/Ass1Data_demo.csv` available to Git. A machine that already has a local copy can keep using `data/Ass1Data.csv`.
-
-### Synthetic demonstration data
-
-`data/demo/Ass1Data_demo.csv` is a generated file of 360 rows. `scripts/generate_demo_data.R` builds it from seed `20261219` and does not read the assignment file. The sensors have no physical meaning. `Y` is optional and is not a target. Missing values are left missing, and unusual values are left in the file for the outlier view.
-
-To start on the synthetic file:
+The repository includes `data/demo/Ass1Data_demo.csv`. In R, with the working directory set to the project root:
 
 ```r
 Sys.setenv(SENSORSCOPE_DATA_MODE = "demo")
 shiny::runApp()
 ```
 
-From PowerShell, set `$env:SENSORSCOPE_DATA_MODE = "demo"` in that terminal before launching R. Demo mode reads only `data/demo/Ass1Data_demo.csv`. If that file is missing, startup stops. The sidebar then states that the rows are synthetic. Unset the variable, or set it to `assignment`, to return to the local assignment file.
+From PowerShell:
 
-## Running the application
+```powershell
+$env:SENSORSCOPE_DATA_MODE = "demo"
+Rscript -e "shiny::runApp()"
+```
 
-In R, with the working directory set to the project root:
+If the demo file is missing, startup stops.
+
+### Assignment mode
+
+Use this mode only when an authorised local copy of the assignment dataset is available. Save that file at this path, relative to the project root:
+
+```text
+data/Ass1Data.csv
+```
+
+Leave `SENSORSCOPE_DATA_MODE` unset, or set it to `assignment`. In R:
 
 ```r
 shiny::runApp()
 ```
 
-From PowerShell, if you prefer `Rscript`:
+From PowerShell, clear a previous demo setting in that terminal before starting R:
 
 ```powershell
-& "C:\Program Files\R\R-4.5.3\bin\Rscript.exe" -e "shiny::runApp(host = '127.0.0.1', launch.browser = TRUE)"
+Remove-Item Env:SENSORSCOPE_DATA_MODE -ErrorAction SilentlyContinue
+Rscript -e "shiny::runApp()"
 ```
 
-Adjust the `Rscript.exe` path if your R install lives somewhere else.
+If `data/Ass1Data.csv` is missing, startup stops. The synthetic file is not used in its place.
 
 To stop the application, press Escape in the R console, use the Stop button in RStudio, or press Ctrl+C in the terminal that launched it.
 
-## Project structure
-
-```text
-app.R                 starts the application
-DESCRIPTION           package name and direct dependencies
-renv.lock             exact package versions
-.Rprofile             activates renv
-.gitignore            excludes the CSV, the library, and local session files
-.renvignore           keeps source_backup out of dependency discovery
-R/                    loading, filters, and analytical functions
-modules/              one Shiny module per view
-tests/testthat/       the test suite
-reports/              phase notes and the dataset profile
-data/                 local assignment CSV, not committed
-data/demo/            synthetic CSV for public demonstration
-scripts/              generator for the synthetic CSV
-renv/                 activation script, settings, and the local library
-source_backup/        local original scripts, ignored by git
-docs/                 dictionary, methods, architecture, and history
-docs/images/          screenshots from the running application
-```
-
-- `app.R` loads the packages, sources `R/` and `modules/`, builds the page, and starts Shiny.
-- `R/` holds the functions the tests call: the loader, column roles, the shared filter, and each analysis.
-- `modules/` connects those functions to the sidebar and the tabs.
-- `tests/` checks the analytical results, the filters, the title, and the dependency files.
-- `reports/` keeps the audit and the phase completion notes.
-- `data/` is where the local assignment CSV belongs. That file is not tracked. `data/demo/Ass1Data_demo.csv` is the synthetic demonstration file.
-- `renv/` restores the library recorded in `renv.lock`. The installed library itself is ignored.
-- `source_backup/` is a local copy of the original assignment scripts. It is ignored by git and is not part of this repository.
-- `docs/` is the portfolio documentation added in Phase 6.
-
-## Testing
+## Testing and quality assurance
 
 From the project root, after `renv` is active:
 
@@ -166,58 +167,73 @@ testthat::test_dir("tests/testthat")
 From PowerShell:
 
 ```powershell
-& "C:\Program Files\R\R-4.5.3\bin\Rscript.exe" -e "source('renv/activate.R'); testthat::test_dir('tests/testthat')"
+Rscript -e "source('renv/activate.R'); testthat::test_dir('tests/testthat')"
 ```
 
-The suite was run after the demonstration-data tests were added. The result was:
+The recorded project validation, run locally with `SENSORSCOPE_DATA_MODE` unset and the assignment file present, was:
 
 `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 301 ]`
 
-## Analytical methodology
+That result refers to the recorded validation of this project. The suite checks the loader, both data modes, the synthetic file, the filters, and the analytical functions. Several tests read the local assignment file, so a clone that has only the synthetic file will not complete the full suite.
 
-A longer account is in `docs/analytical_methodology.md`. The short version:
-
-- **Sensor selection.** Charts start from `sensor1`–`sensor30`. `Y` is an optional extra and is off by default. `ID` is not offered as a plot variable or as a category filter.
-- **Pearson and Spearman correlation.** Both use pairwise complete observations. Columns with fewer than two finite values, or with only one distinct finite value, are dropped and named. The heatmap keeps the order you selected.
-- **IQR outlier detection.** Fences use the same hinges as the boxplots. The default multiplier is 1.5. A value is flagged only when it falls strictly outside. The percentage uses the count of finite values. Flagged rows stay in the data.
-- **Missing-data analysis.** A missing measurement is a non-finite value. Counts are reported by sensor, year, and prefix. Nothing is filled in.
-- **D/G comparison.** The group is the leading letters of `ID`. Summaries use the finite values inside each prefix.
-- **Distribution analysis.** Missing values are omitted from the drawn distributions. Centering subtracts the mean of the finite values. Scaling divides by their standard deviation and does not divide a constant column.
-- **Time-series visualisation.** Each sensor has its own vertical scale. A run of observed values shares a line. A missing value ends that run.
-- **Shared filtering.** `apply_shared_filters()` returns the rows in view. Date, prefix, and category limits combine. An empty category selection means every level, including missing. A narrowed date range drops undated rows and the status line counts them. An invalid date leaves the date filter open.
-
-## Data limitations and interpretation
+## Analytical principles and limitations
 
 Read these before treating a chart as a finding.
 
-- The supplied dataset is synthetically constructed according to the assignment description.
-- Sensor variables have no documented physical meanings.
+- Missing values are left missing. The application does not impute them.
+- Outliers are flagged for investigation. The application does not remove them.
+- Sensor variables have no documented physical meaning. The application does not assign one.
 - `Y` is optional and is not assumed to be a target.
-- `D` and `G` are dataset group prefixes, not automatically faulty and normal classes.
-- Correlation does not establish causation.
-- Outliers are identified for investigation, not automatically removed.
-- Missing values are not imputed.
-- Results depend on the dataset supplied by the user.
-- The demonstration file is generated. Its charts describe those generated rows, not the assignment file.
+- `D` and `G` are identifier prefixes. They are not treated as fault and normal classes.
+- Correlation describes association on the rows in view. It does not establish causation.
+- The application does not fit predictive models and does not include machine learning.
+- Results depend on the file that was loaded. Charts drawn from the demonstration file describe those generated rows.
 
-Column roles, types, and the missing-value counts for the file used during development are in `docs/data_dictionary.md`.
+Column roles and the counts for the assignment file used during development are in `docs/data_dictionary.md`. Those counts do not describe the synthetic demonstration file.
 
-## Project development
+## Project structure
 
-- **Phase 1** set up the project, the loader, renv, tests, and the module skeleton, and left the original scripts in `source_backup/`.
-- **Phase 2** replaced the archived table-plot dependency, corrected the rising-order axes, and limited GGpairs, correlation, mosaic, and boxplots to the roles above.
-- **Phase 3** added outlier investigation, the D/G comparison, missingness summaries, distributions, and relationship ranking.
-- **Phase 4** added the shared filters and the time view.
-- **Phase 5** hardened empty and invalid inputs, slowed the redraw on the heavy sliders, and tightened the dashboard.
+```text
+app.R                 starts the application
+DESCRIPTION           package name and direct dependencies
+renv.lock             exact package versions
+.Rprofile             activates renv
+.gitignore            excludes the assignment CSV, the library, and local session files
+.renvignore           keeps source_backup out of dependency discovery
+R/                    loading, filters, and analytical functions
+modules/              one Shiny module per view
+tests/testthat/       the test suite
+reports/              phase notes and the dataset profile
+data/.gitkeep         keeps the data directory in the repository
+data/demo/            synthetic CSV for the public demonstration
+scripts/              generator for the synthetic CSV
+renv/                 activation script and settings
+docs/                 dictionary, methods, architecture, and history
+docs/images/          screenshots from the local application
+```
 
-The phase notes are in `reports/`. A narrative is in `docs/development_history.md`. The module layout is in `docs/technical_architecture.md`.
+- `app.R` loads the packages, sources `R/` and `modules/`, builds the page, and starts Shiny.
+- `R/` holds the functions the tests call.
+- `modules/` connects those functions to the interface.
+- `data/Ass1Data.csv` is the local assignment file. It is not tracked.
+- `data/demo/Ass1Data_demo.csv` is the synthetic demonstration file.
+- `renv/library/` is the installed library. It is ignored.
+- `source_backup/` is a local copy of the original assignment scripts. It is ignored and is not part of the repository.
+- `docs/images/outliers.png` stays on the local machine. It is ignored.
+
+## Deployment
+
+The application is hosted on Posit Connect Cloud:
+
+[https://connect.posit.cloud/tsigabd/content/01a28a4e-cd30-a5b3-1b0d-a948f5ccd2c2](https://connect.posit.cloud/tsigabd/content/01a28a4e-cd30-a5b3-1b0d-a948f5ccd2c2)
+
+A public deployment uses `SENSORSCOPE_DATA_MODE=demo`, so the host reads the synthetic file. Automatic publishing on push is currently disabled. Deployments are started manually.
 
 ## Future development
 
-These items are not in the application.
+These items are not in the application. They are possible later work.
 
-- A hosted deployment. That work has not started.
 - An export of the filtered table.
-- A server-side data table, if a future file grows past a few tens of thousands of rows.
+- A server-side data table, if a later file is much larger than the current 360 rows.
 - A supplied display order for Priority, Duration, Temp, Speed, or Price, if an order is provided with the data.
-- A faster substitute for GGpairs. Six sensors currently take about four seconds to draw.
+- A faster substitute for GGpairs. Six sensors currently take several seconds to draw.
